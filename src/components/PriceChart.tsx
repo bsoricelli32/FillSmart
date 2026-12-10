@@ -3,7 +3,7 @@ import { KeyboardEvent, PointerEvent, useEffect, useRef, useState } from "react"
 export type ChartPt = { t: number; v: number; band?: number };
 
 const W = 330, H = 196, X0 = 44, X1 = 322, Y0 = 12, Y1 = 164;
-const INK = "#172036", INK2 = "#5A6478", GRID = "#E3E8F1", RED = "#3B5CF0";
+const INK = "#1E1A3C", INK2 = "#6A6690", GRID = "#ECE8FA", RED = "#6A57F5";
 const DAY = 86400000;
 
 const fmtDate = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -28,6 +28,7 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
   const fcLine: ChartPt[] = [{ ...last, band: 0 }, ...fc.map((p, k) => ({ ...p, band: p.band ?? 0.006 * (k + 1) }))];
   const pts = [...hist.map((p) => ({ ...p, future: false })), ...fcLine.slice(1).map((p) => ({ ...p, future: true }))];
   const todayIdx = hist.length - 1;
+  const sig = `${label}|${hist.length}|${fc.length}|${hist[0]?.t}|${last?.v}`;
 
   const [sel, setSel] = useState(todayIdx);
   useEffect(() => setSel(todayIdx), [todayIdx, pts.length]);
@@ -71,7 +72,7 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
       <div aria-live="polite" style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, padding: "2px 10px 6px", minHeight: 44 }}>
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: INK2 }}>{p.future ? `${when.toUpperCase()} · FORECAST` : when.toUpperCase()}</span>
-          <span className="tnum" style={{ fontSize: 22, fontWeight: 800, color: p.future ? "#2843C4" : INK }}>{fmt$(p.v)}</span>
+          <span className="tnum" style={{ fontSize: 22, fontWeight: 800, color: p.future ? "#4A37D4" : INK }}>{fmt$(p.v)}</span>
         </div>
         {p.future && p.band != null && (
           <span className="tnum" style={{ fontSize: 13, fontWeight: 600, color: INK2, textAlign: "right" }}>Likely {fmt$(p.v - p.band)} to {fmt$(p.v + p.band)}</span>
@@ -87,7 +88,12 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
             <text x={X0 - 8} y={y(v) + 4} fill={INK2} fontSize="11" textAnchor="end" className="tnum">{fmt$(v)}</text>
           </g>
         ))}
-        <polygon points={band} fill="rgba(59,92,240,.12)" />
+        <defs>
+          {/* Plot draws in from left to right whenever the data changes */}
+          <clipPath id="reveal"><rect key={sig} className="reveal" x={X0 - 6} y={0} width={X1 - X0 + 12} height={H} /></clipPath>
+        </defs>
+        <g clipPath="url(#reveal)">
+        <polygon points={band} fill="rgba(106,87,245,.14)" />
         <line x1={xToday} y1={Y0 - 4} x2={xToday} y2={Y1} stroke="#C6CFDE" />
         <text x={xToday} y={H - 12} fill={INK} fontWeight="700" fontSize="12" textAnchor="middle">Today</text>
         {dateTicks.map((t) => (
@@ -98,9 +104,10 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
         ))}
         <polyline points={hist.map((q) => `${x(q.t)},${y(q.v)}`).join(" ")} fill="none" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         <polyline points={fcLine.map((q) => `${x(q.t)},${y(q.v)}`).join(" ")} fill="none" stroke={RED} strokeWidth="2.5" strokeDasharray="6 5" strokeLinecap="round" />
+        </g>
         {/* Readout crosshair */}
         <line x1={x(p.t)} y1={Y0 - 4} x2={x(p.t)} y2={Y1} stroke={p.future ? RED : INK} strokeWidth="1.5" strokeDasharray={p.future ? "3 3" : undefined} />
-        <circle cx={x(p.t)} cy={y(p.v)} r="6" fill="#fff" stroke={p.future ? RED : INK} strokeWidth="3" />
+        <circle style={{ transition: "cx .25s cubic-bezier(.2,.8,.2,1), cy .25s cubic-bezier(.2,.8,.2,1)" }} cx={x(p.t)} cy={y(p.v)} r="6" fill="#fff" stroke={p.future ? RED : INK} strokeWidth="3" />
       </svg>
     </div>
   );

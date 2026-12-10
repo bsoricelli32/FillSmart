@@ -4,9 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "icons": "node scripts/icons.mjs",
-    "dev": "node scripts/icons.mjs && vite",
-    "build": "node scripts/icons.mjs && tsc --noEmit && vite build",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

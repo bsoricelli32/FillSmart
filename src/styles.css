@@ -175,3 +175,45 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .tab.on{color:var(--accent);background:none;box-shadow:none}
 .tab.on span{color:var(--accent-ink)}
 .fab{flex:none;width:64px;height:64px;margin-top:-34px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(160deg,var(--accent-2),var(--accent));box-shadow:0 16px 26px -10px rgba(106,87,245,.8),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 8px rgba(40,20,150,.3);border:4px solid #fff}
+
+/* ===== Motion: one family of easings, subtle and fast ===== */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--soft-spring:cubic-bezier(.3,1.35,.5,1)}
+@keyframes hdrDrop{0%{transform:translateY(-56px);opacity:.0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dockIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.hdr{animation:hdrDrop .75s var(--soft-spring) both}
+.hdr .gcard{animation:rise .6s var(--ease) .12s both}
+.hdr .range{animation:rise .6s var(--ease) .2s both}
+.main > *{animation:rise .55s var(--ease) both}
+.main > *:nth-child(2){animation-delay:.05s}.main > *:nth-child(3){animation-delay:.1s}.main > *:nth-child(4){animation-delay:.15s}.main > *:nth-child(5){animation-delay:.2s}.main > *:nth-child(n+6){animation-delay:.25s}
+.screen > .hero,.screen > .bar{animation:rise .5s var(--ease) both}
+.tabdock{animation:dockIn .6s var(--soft-spring) .1s both}
+.sheet-bg{animation:fadeIn .22s ease-out both}
+.sheet{animation:sheetUp .45s cubic-bezier(.2,.9,.25,1) both}
+.swap{animation:swap .35s var(--ease) both}
+
+/* Press feedback: everything tappable gives a little */
+.pillbtn,.chip,.tile,.nb,.hbtn,.hchip,.gbtn,.card,.fab,.grade,.linkbtn,.searchbox,.nseg button{transition:transform .22s var(--soft-spring),background-color .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease)}
+.pillbtn:active,.chip:active,.tile:active,.nb:active,.hbtn:active,.hchip:active,.gbtn:active,.grade:active,.nseg button:active{transform:scale(.94)}
+.card:active{transform:scale(.98)}
+.fab:active{transform:scale(.9)}
+@media (hover:hover){.card:hover{transform:translateY(-2px)}.pillbtn:hover,.chip:hover,.tile:hover{transform:translateY(-1px)}}
+.tab{transition:color .25s var(--ease)}
+.tab.on img{animation:pop .45s var(--spring)}
+.switch .cap{transition:left .32s var(--soft-spring)}
+.switch{transition:background-color .25s var(--ease)}
+.range i{transition:left .7s var(--soft-spring)}
+
+/* Loading placeholders instead of empty space */
+.skel{border-radius:22px;height:72px;background:linear-gradient(90deg,#fff 0%,#F1EEFB 40%,#fff 80%) 0 0/200% 100%;box-shadow:var(--lift-sm);animation:shimmer 1.4s linear infinite}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@keyframes reveal{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.reveal{transform-box:fill-box;transform-origin:left center;animation:reveal 1.1s cubic-bezier(.45,.05,.2,1) .15s both}

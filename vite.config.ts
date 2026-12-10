@@ -7,13 +7,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png"],
       manifest: {
         name: "FillSmart",
         short_name: "FillSmart",
         description: "Local gas prices, pump scans, and fuel spend.",
-        theme_color: "#F4F1EC",
-        background_color: "#F4F1EC",
+        theme_color: "#6A57F5",
+        background_color: "#F6F3FF",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",

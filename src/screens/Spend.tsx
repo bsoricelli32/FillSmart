@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { Clay } from "../components/Clay";
+import { Tween, useMounted } from "../components/Motion";
 import { useStore } from "../lib/store";
 import { daysInMonth, startOfMonth, startOfWeek } from "../lib/util";
 import { TabDock } from "../components/TabDock";
@@ -61,6 +62,7 @@ export default function Spend() {
   const recent = fillups.slice(0, 4);
 
   const over = left < 0;
+  const ready = useMounted();
   const pct = Math.round(frac * 100);
 
   return (
@@ -77,13 +79,13 @@ export default function Spend() {
         </div>
         <div className="gcard" style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }} aria-label={`Spent $${spent.toFixed(2)} of $${cap} budget`}>
           <span style={{ fontSize: 14, fontWeight: 600, opacity: .88 }}>{now.toLocaleString("en-US", { month: "long" })}{month ? "" : ", this week"} · {count} fill-up{count === 1 ? "" : "s"} · {gallons.toFixed(1)} gal</span>
-          <span className="tnum" style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1 }}>${spent.toFixed(2)}</span>
+          <span className="tnum" style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1 }}><Tween value={ready ? spent : 0} ms={900} format={(v) => `$${v.toFixed(2)}`} /></span>
           <div style={{ height: 12, borderRadius: 6, background: "rgba(255,255,255,.22)", boxShadow: "inset 0 2px 4px rgba(20,10,80,.25)", overflow: "hidden" }}>
-            <div style={{ width: `${pct}%`, height: "100%", borderRadius: 6, background: over ? "linear-gradient(90deg,#FF9AA8,#FF6B7D)" : "linear-gradient(90deg,#7FF0C0,#2FCB8E)", boxShadow: "inset 0 1.5px 0 rgba(255,255,255,.5)" }} />
+            <div style={{ width: `${ready ? pct : 0}%`, transition: "width 1s cubic-bezier(.2,.8,.2,1), background .3s", height: "100%", borderRadius: 6, background: over ? "linear-gradient(90deg,#FF9AA8,#FF6B7D)" : "linear-gradient(90deg,#7FF0C0,#2FCB8E)", boxShadow: "inset 0 1.5px 0 rgba(255,255,255,.5)" }} />
           </div>
           <div className="tnum" style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700 }}>
             <span>{pct}% of ${cap}</span>
-            <span>{over ? `$${Math.abs(left).toFixed(2)} over` : `$${left.toFixed(2)} left`}</span>
+            <span><Tween value={Math.abs(left)} format={(v) => `$${v.toFixed(2)} ${over ? "over" : "left"}`} /></span>
           </div>
         </div>
       </header>
@@ -95,7 +97,7 @@ export default function Spend() {
             <p style={{ fontWeight: 800, lineHeight: 1.2 }}>{month ? "Monthly" : "Weekly"}<br />budget</p>
           </div>
           <button className="nb xs" aria-label={`Lower budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: Math.max(0, budget - stepBy) })}><Minus size={18} /></button>
-          <output className="tnum" style={{ fontSize: 20, fontWeight: 800, minWidth: 52, textAlign: "center" }}>${budget.toFixed(0)}</output>
+          <output className="tnum" style={{ fontSize: 20, fontWeight: 800, minWidth: 52, textAlign: "center" }}><Tween value={budget} ms={300} format={(v) => `$${Math.round(v)}`} /></output>
           <button className="nb xs" aria-label={`Raise budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: budget + stepBy })}><Plus size={18} /></button>
         </div>
 
@@ -108,7 +110,7 @@ export default function Spend() {
             {bars.map((b, i) => (
               <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }} title={`$${b.v.toFixed(2)}`}>
                 {b.v > 0 && i === latestIdx && <span className="tnum" style={{ fontSize: 11, fontWeight: 800, color: "var(--accent-ink)" }}>${Math.round(b.v)}</span>}
-                <div style={{ width: 16, height: b.v > 0 ? Math.max(12, Math.round((b.v / max) * 100)) : 12, borderRadius: 8, background: b.v <= 0 ? "var(--lo)" : i === latestIdx ? "linear-gradient(180deg,#9180FF,#6A57F5)" : "linear-gradient(180deg,#DCD6FF,#B4A8FF)", boxShadow: b.v > 0 ? "0 8px 12px -6px rgba(106,87,245,.5),inset 0 2px 0 rgba(255,255,255,.45)" : "none" }} />
+                <div style={{ width: 16, height: ready && b.v > 0 ? Math.max(12, Math.round((b.v / max) * 100)) : 12, transition: `height .8s cubic-bezier(.3,1.35,.5,1) ${i * 0.06}s`, borderRadius: 8, background: b.v <= 0 ? "var(--lo)" : i === latestIdx ? "linear-gradient(180deg,#9180FF,#6A57F5)" : "linear-gradient(180deg,#DCD6FF,#B4A8FF)", boxShadow: b.v > 0 ? "0 8px 12px -6px rgba(106,87,245,.5),inset 0 2px 0 rgba(255,255,255,.45)" : "none" }} />
                 <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>{b.x}</span>
               </div>
             ))}

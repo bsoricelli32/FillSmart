@@ -6,6 +6,7 @@ import { callFn, Grade, GRADES, gradeName, Station } from "../lib/supabase";
 import { timeAgo } from "../lib/util";
 import { PumpPrice, Section, TabDock } from "../components/TabDock";
 import { Clay } from "../components/Clay";
+import { Tween, useFlip } from "../components/Motion";
 import { PlaceSheet } from "../components/PlaceSheet";
 import { activeVehicle, effectiveMpg, trueFillCost, usualFill } from "../lib/vehicle";
 import { gradeAbove, gradeLabel, octaneAdvice } from "../lib/octane";
@@ -85,6 +86,9 @@ export default function Prices() {
   const need = car ? octaneAdvice(car) : null;
   const nudge = car && need?.need && !need.question && gradeAbove(grade, need.need) ? `Your ${car.name} only needs ${gradeLabel(need.need)}.` : null;
 
+  const listRef = useFlip<HTMLOListElement>();
+  const money = (v: number) => `$${v.toFixed(2)}`;
+
   return (
     <div className="screen">
       <header className="hdr">
@@ -101,7 +105,7 @@ export default function Prices() {
 
         <p style={{ marginTop: 10, fontSize: 15, fontWeight: 600, color: "rgba(255,255,255,.85)" }}>Best deal for {gradeName(grade)} near {loc.manual ? loc.label : "you"}</p>
         {best && bestP != null ? (
-          <Link to={`/station/${encodeURIComponent(best.place_id)}`} className="gcard" style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 14, color: "#fff" }}>
+          <Link key={best.place_id + grade} to={`/station/${encodeURIComponent(best.place_id)}`} className="gcard" style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 14, color: "#fff" }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 18, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{best.name}</p>
@@ -110,7 +114,7 @@ export default function Prices() {
               <PumpPrice price={bestP} size={34} />
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <span style={{ fontSize: 14, fontWeight: 600, opacity: .92 }}>{bestTot != null ? <>Your fill here <strong className="tnum">${bestTot.toFixed(2)}</strong></> : `${spread?.n ?? 0} stations checked`}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, opacity: .92 }}>{bestTot != null ? <>Your fill here <strong className="tnum"><Tween value={bestTot} format={money} /></strong></> : `${spread?.n ?? 0} stations checked`}</span>
               <span className="gbtn"><NavigationArrow size={18} weight="fill" />Go</span>
             </div>
           </Link>
@@ -122,9 +126,9 @@ export default function Prices() {
           <div style={{ marginTop: 18 }} aria-label={`Prices nearby range from $${lowP.toFixed(3)} to $${highP.toFixed(3)}, average $${spread.avg.toFixed(3)}`}>
             <div className="range"><i style={{ left: `${pos(spread.avg)}%` }} /></div>
             <div className="tnum" style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13, fontWeight: 700 }}>
-              <span>Low ${lowP.toFixed(3)}</span>
-              <span style={{ opacity: .85 }}>Avg ${spread.avg.toFixed(2)}</span>
-              <span>High ${highP.toFixed(3)}</span>
+              <span>Low <Tween value={lowP} format={(v) => `$${v.toFixed(3)}`} /></span>
+              <span style={{ opacity: .85 }}>Avg <Tween value={spread.avg} format={money} /></span>
+              <span>High <Tween value={highP} format={(v) => `$${v.toFixed(3)}`} /></span>
             </div>
           </div>
         )}
@@ -164,10 +168,11 @@ export default function Prices() {
           {car && mpg && fill && sortBy === "price" && <p className="hint">Ranked by your real cost: a {fill.gal.toFixed(1)} gal fill plus the gas to get there and back.</p>}
           {stationsError && <p className="err">{stationsError === "network" ? "Can't reach the server. Check your connection." : "Couldn't load prices. Try refresh."}</p>}
           {!googleConfigured && !stationsError && <p className="hint">Google prices aren't switched on yet. You'll see stations that people have scanned.</p>}
-          {!stationsLoading && list.length === 0 && !stationsError && !term && <div className="raised-sm empty"><p>No stations found here yet. Scan your next fill-up to add the first price.</p></div>}
+          {!stationsLoading && list.length === 0 && !stationsError && !term && <div className="raised-sm empty swap"><p>No stations found here yet. Scan your next fill-up to add the first price.</p></div>}
           {term && list.length === 0 && !stationsError && <p className="hint">No nearby stations match "{term}".</p>}
-          <ol style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {list.map((s) => <li key={s.place_id}><StationRow s={s} grade={grade} total={total(s)} best={!!best && s.place_id === best.place_id} color={tone(priceFor(s, grade) ?? null)} /></li>)}
+          {stationsLoading && list.length === 0 && <div style={{ display: "flex", flexDirection: "column", gap: 10 }} aria-label="Loading stations">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ animationDelay: `${i * 0.12}s` }} />)}</div>}
+          <ol ref={listRef} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {list.map((s) => <li key={s.place_id} data-key={s.place_id}><StationRow s={s} grade={grade} total={total(s)} best={!!best && s.place_id === best.place_id} color={tone(priceFor(s, grade) ?? null)} /></li>)}
           </ol>
         </section>
 
@@ -203,7 +208,7 @@ function StationRow({ s, grade, total, best = false, place = false, color = "" }
       {p ? (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flex: "none", color: color || "var(--ink)" }}>
           <PumpPrice price={p.price} size={19} />
-          {total != null && <span className="tnum" style={{ fontSize: 12, color: "var(--ink-2)" }}>${total.toFixed(2)} fill</span>}
+          {total != null && <span className="tnum" style={{ fontSize: 12, color: "var(--ink-2)" }}><Tween value={total} format={(v) => `$${v.toFixed(2)} fill`} /></span>}
         </div>
       ) : <span style={{ fontSize: 14, color: "var(--ink-2)" }}>--</span>}
     </Link>

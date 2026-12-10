@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { Clay, type ClayName } from "./Clay";
+import { useTweened } from "./Motion";
 import { CarProfile, ChartLineUp, GasPump, Wallet } from "@phosphor-icons/react";
 
 const LEFT: { to: string; label: string; Icon: typeof GasPump; clay: ClayName; end?: boolean }[] = [
@@ -61,7 +62,7 @@ export function Section({ id, title, hint, right, children }: { id: string; titl
 }
 
 export function PumpPrice({ price, size = 18 }: { price: number; size?: number }) {
-  const s = price.toFixed(3);
+  const s = useTweened(price, 480).toFixed(3);
   return (
     <span className="tnum" style={{ fontSize: size, fontWeight: 800 }}>
       ${s.slice(0, -1)}<sup style={{ fontSize: Math.round(size * 0.45) }}>{s.slice(-1)}</sup>
