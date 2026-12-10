@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { Clay, type ClayName } from "./Clay";
-import { useTweened } from "./Motion";
+import { RollingDigits, useTweened } from "./Motion";
 import { CarProfile, ChartLineUp, GasPump, Wallet } from "@phosphor-icons/react";
 
 const LEFT: { to: string; label: string; Icon: typeof GasPump; clay: ClayName; end?: boolean }[] = [
@@ -61,11 +61,14 @@ export function Section({ id, title, hint, right, children }: { id: string; titl
   );
 }
 
-export function PumpPrice({ price, size = 18 }: { price: number; size?: number }) {
-  const s = useTweened(price, 480).toFixed(3);
+export function PumpPrice({ price, size = 18, roll = false }: { price: number; size?: number; roll?: boolean }) {
+  const tweened = useTweened(price, 480).toFixed(3);
+  const s = roll ? price.toFixed(3) : tweened;
+  const sup = Math.round(size * 0.45);
   return (
-    <span className="tnum" style={{ fontSize: size, fontWeight: 800 }}>
-      ${s.slice(0, -1)}<sup style={{ fontSize: Math.round(size * 0.45) }}>{s.slice(-1)}</sup>
+    <span className="tnum" style={{ fontSize: size, fontWeight: 800, display: "inline-flex", alignItems: "flex-start", lineHeight: 1 }}>
+      {roll ? <><RollingDigits text={"$" + s.slice(0, -1)} size={size} /><span style={{ display: "flex", marginTop: 3 }}><RollingDigits text={s.slice(-1)} size={sup} /></span></>
+        : <>${s.slice(0, -1)}<sup style={{ fontSize: sup, lineHeight: 1, marginTop: 2 }}>{s.slice(-1)}</sup></>}
     </span>
   );
 }

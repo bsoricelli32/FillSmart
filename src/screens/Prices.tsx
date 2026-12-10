@@ -6,7 +6,7 @@ import { callFn, Grade, GRADES, gradeName, Station } from "../lib/supabase";
 import { timeAgo } from "../lib/util";
 import { PumpPrice, Section, TabDock } from "../components/TabDock";
 import { Clay } from "../components/Clay";
-import { Tween, useFlip } from "../components/Motion";
+import { Tween, useFlip, usePresence } from "../components/Motion";
 import { PlaceSheet } from "../components/PlaceSheet";
 import { activeVehicle, effectiveMpg, trueFillCost, usualFill } from "../lib/vehicle";
 import { gradeAbove, gradeLabel, octaneAdvice } from "../lib/octane";
@@ -87,6 +87,10 @@ export default function Prices() {
   const nudge = car && need?.need && !need.question && gradeAbove(grade, need.need) ? `Your ${car.name} only needs ${gradeLabel(need.need)}.` : null;
 
   const listRef = useFlip<HTMLOListElement>();
+  const shown = usePresence(list, (s) => s.place_id);
+  // Keep the skeletons a moment after loading so they fade out under the real cards instead of vanishing
+  const [skelFade, setSkelFade] = useState(false);
+  useEffect(() => { if (stationsLoading) { setSkelFade(true); return; } const t = setTimeout(() => setSkelFade(false), 400); return () => clearTimeout(t); }, [stationsLoading]);
   const money = (v: number) => `$${v.toFixed(2)}`;
 
   return (
@@ -105,13 +109,13 @@ export default function Prices() {
 
         <p style={{ marginTop: 10, fontSize: 15, fontWeight: 600, color: "rgba(255,255,255,.85)" }}>Best deal for {gradeName(grade)} near {loc.manual ? loc.label : "you"}</p>
         {best && bestP != null ? (
-          <Link key={best.place_id + grade} to={`/station/${encodeURIComponent(best.place_id)}`} className="gcard" style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 14, color: "#fff" }}>
+          <Link to={`/station/${encodeURIComponent(best.place_id)}`} className="gcard" style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 14, color: "#fff" }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 18, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{best.name}</p>
-                <p style={{ fontSize: 13, opacity: .85 }}>{best.distance_mi} mi away · {timeAgo(best.prices[grade]!.updated_at)}</p>
+                <p key={best.place_id} className="swap" style={{ fontSize: 18, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{best.name}</p>
+                <p key={best.place_id + "m"} className="swap" style={{ fontSize: 13, opacity: .85 }}>{best.distance_mi} mi away · {timeAgo(best.prices[grade]!.updated_at)}</p>
               </div>
-              <PumpPrice price={bestP} size={34} />
+              <PumpPrice price={bestP} size={34} roll />
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
               <span style={{ fontSize: 14, fontWeight: 600, opacity: .92 }}>{bestTot != null ? <>Your fill here <strong className="tnum"><Tween value={bestTot} format={money} /></strong></> : `${spread?.n ?? 0} stations checked`}</span>
@@ -125,9 +129,9 @@ export default function Prices() {
         {spread && lowP != null && highP != null && (
           <div style={{ marginTop: 18 }} aria-label={`Prices nearby range from $${lowP.toFixed(3)} to $${highP.toFixed(3)}, average $${spread.avg.toFixed(3)}`}>
             <div className="range"><i style={{ left: `${pos(spread.avg)}%` }} /></div>
-            <div className="tnum" style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13, fontWeight: 700 }}>
+            <div className="tnum" style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 8, fontSize: 13, fontWeight: 700 }}>
               <span>Low <Tween value={lowP} format={(v) => `$${v.toFixed(3)}`} /></span>
-              <span style={{ opacity: .85 }}>Avg <Tween value={spread.avg} format={money} /></span>
+              <span style={{ fontSize: 15, fontWeight: 800 }}>Avg <Tween value={spread.avg} format={money} /></span>
               <span>High <Tween value={highP} format={(v) => `$${v.toFixed(3)}`} /></span>
             </div>
           </div>
@@ -170,10 +174,12 @@ export default function Prices() {
           {!googleConfigured && !stationsError && <p className="hint">Google prices aren't switched on yet. You'll see stations that people have scanned.</p>}
           {!stationsLoading && list.length === 0 && !stationsError && !term && <div className="raised-sm empty swap"><p>No stations found here yet. Scan your next fill-up to add the first price.</p></div>}
           {term && list.length === 0 && !stationsError && <p className="hint">No nearby stations match "{term}".</p>}
-          {stationsLoading && list.length === 0 && <div style={{ display: "flex", flexDirection: "column", gap: 10 }} aria-label="Loading stations">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ animationDelay: `${i * 0.12}s` }} />)}</div>}
+          <div style={{ position: "relative" }}>
+          {(stationsLoading || skelFade) && <div className={"skelwrap" + (list.length ? " out" : "")} aria-label="Loading stations">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ animationDelay: `${i * 0.12}s` }} />)}</div>}
           <ol ref={listRef} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {list.map((s) => <li key={s.place_id} data-key={s.place_id}><StationRow s={s} grade={grade} total={total(s)} best={!!best && s.place_id === best.place_id} color={tone(priceFor(s, grade) ?? null)} /></li>)}
+            {shown.map(({ key, item: s, leaving }) => <li key={key} data-key={key} data-leaving={leaving ? "1" : undefined} aria-hidden={leaving || undefined}><StationRow s={s} grade={grade} total={total(s)} best={!!best && s.place_id === best.place_id} color={tone(priceFor(s, grade) ?? null)} /></li>)}
           </ol>
+          </div>
         </section>
 
         {term.length >= 3 && (
