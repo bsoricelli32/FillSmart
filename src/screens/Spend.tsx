@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
+import { Clay } from "../components/Clay";
 import { useStore } from "../lib/store";
 import { daysInMonth, startOfMonth, startOfWeek } from "../lib/util";
-import { Bar, Section, TabDock } from "../components/TabDock";
+import { TabDock } from "../components/TabDock";
 
 const DAY = 86400000;
 
@@ -55,78 +56,81 @@ export default function Spend() {
   const stepBy = month ? 10 : 5;
   const left = cap - spent;
   const frac = cap > 0 ? Math.min(spent / cap, 1) : 0;
-  const circ = 2 * Math.PI * 82;
   const max = Math.max(...bars.map((b) => b.v), 1);
   const latestIdx = bars.reduce((last, b, i) => (b.v > 0 ? i : last), -1);
   const recent = fillups.slice(0, 4);
 
+  const over = left < 0;
+  const pct = Math.round(frac * 100);
+
   return (
     <div className="screen">
-      <div className="hero" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <Bar title="Spend" />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "0 20px", marginTop: -10 }}>
-          <div className="nseg" role="group" aria-label="Report period">
-            <button className={month ? "" : "on"} aria-pressed={!month} onClick={() => setPeriod("week")}>Week</button>
-            <button className={month ? "on" : ""} aria-pressed={month} onClick={() => setPeriod("month")}>Month</button>
+      <header className="hdr">
+        <span className="ring" style={{ width: 300, height: 300, right: -150, top: -110 }} />
+        <span className="ring" style={{ width: 180, height: 180, left: -110, bottom: -90, borderWidth: 18 }} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 56 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800 }}>Spend</h1>
+          <div className="chips" role="group" aria-label="Report period" style={{ background: "rgba(255,255,255,.16)", padding: 4, borderRadius: 22 }}>
+            <button className="chip" style={!month ? { background: "#fff", color: "var(--accent-ink)" } : { background: "transparent", color: "#fff", boxShadow: "none" }} aria-pressed={!month} onClick={() => setPeriod("week")}>Week</button>
+            <button className="chip" style={month ? { background: "#fff", color: "var(--accent-ink)" } : { background: "transparent", color: "#fff", boxShadow: "none" }} aria-pressed={month} onClick={() => setPeriod("month")}>Month</button>
           </div>
-          <p className="hint" style={{ textAlign: "center" }}>
-            {now.toLocaleString("en-US", { month: "long" })}{month ? "" : `, this week`}, {count} fill-up{count === 1 ? "" : "s"}. Every scan adds here.
-          </p>
         </div>
-        <figure aria-label={`Spent $${spent.toFixed(2)} of $${cap} budget`} style={{ display: "flex", justifyContent: "center" }}>
-          <div className="rsunk" style={{ width: 196, height: 196, borderRadius: 98, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden style={{ position: "absolute", inset: 0 }}>
-              <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F0625A" /><stop offset="1" stopColor="#9E1612" /></linearGradient></defs>
-              <circle cx="98" cy="98" r="82" fill="none" stroke="#E4DFD7" strokeWidth="12" />
-              <circle cx="98" cy="98" r="82" fill="none" stroke="url(#rg)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(circ * frac).toFixed(1)} ${circ.toFixed(1)}`} transform="rotate(-90 98 98)" />
-            </svg>
-            <div className="dome" style={{ width: 140, height: 140, borderRadius: 70, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-              <span className="tnum" style={{ fontSize: 24, fontWeight: 800, letterSpacing: "-.02em" }}>${spent.toFixed(2)}</span>
-              <span style={{ fontSize: 12, color: "var(--ink-2)" }}>of ${cap} budget</span>
-              <span className="tnum" style={{ fontSize: 12, color: "var(--ink-2)" }}>{gallons.toFixed(1)} gal</span>
-            </div>
+        <div className="gcard" style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }} aria-label={`Spent $${spent.toFixed(2)} of $${cap} budget`}>
+          <span style={{ fontSize: 14, fontWeight: 600, opacity: .88 }}>{now.toLocaleString("en-US", { month: "long" })}{month ? "" : ", this week"} · {count} fill-up{count === 1 ? "" : "s"} · {gallons.toFixed(1)} gal</span>
+          <span className="tnum" style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1 }}>${spent.toFixed(2)}</span>
+          <div style={{ height: 12, borderRadius: 6, background: "rgba(255,255,255,.22)", boxShadow: "inset 0 2px 4px rgba(20,10,80,.25)", overflow: "hidden" }}>
+            <div style={{ width: `${pct}%`, height: "100%", borderRadius: 6, background: over ? "linear-gradient(90deg,#FF9AA8,#FF6B7D)" : "linear-gradient(90deg,#7FF0C0,#2FCB8E)", boxShadow: "inset 0 1.5px 0 rgba(255,255,255,.5)" }} />
           </div>
-        </figure>
-      </div>
-
-      <main className="main" style={{ paddingTop: 18 }}>
-        <Section id="bl" title={month ? "Monthly budget" : "Weekly budget"} hint="Use − and + to set your limit. The ring shows how much you've used."
-          right={<span className="tnum" style={{ fontSize: 14, fontWeight: 700, color: left >= 0 ? "#1F7A4A" : "#A8170F", paddingTop: 2, whiteSpace: "nowrap" }}>{left >= 0 ? `$${left.toFixed(2)} left` : `$${Math.abs(left).toFixed(2)} over`}</span>}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <button className="nb" aria-label={`Lower budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: Math.max(0, budget - stepBy) })}><Minus size={22} /></button>
-            <output className="tnum" style={{ fontSize: 24, fontWeight: 800 }}>${budget.toFixed(0)}</output>
-            <button className="nb" aria-label={`Raise budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: budget + stepBy })}><Plus size={22} /></button>
+          <div className="tnum" style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700 }}>
+            <span>{pct}% of ${cap}</span>
+            <span>{over ? `$${Math.abs(left).toFixed(2)} over` : `$${left.toFixed(2)} left`}</span>
           </div>
-        </Section>
+        </div>
+      </header>
 
-        <Section id="ct" title={month ? "By week" : "By day"} hint={latestIdx >= 0 ? `The red bar is your latest ${month ? "week" : "fill-up day"}.` : "Bars fill in as you log fill-ups."}
-          right={compare ? <span style={{ fontSize: 13, color: "var(--ink-2)", paddingTop: 3 }}>{compare}</span> : undefined}>
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: 118 }}>
+      <main className="main" style={{ paddingTop: 22 }}>
+        <div className="card" style={{ justifyContent: "space-between" }}>
+          <span style={{ width: 46, display: "flex", justifyContent: "center" }}><Clay name="moneybag" size={40} /></span>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontWeight: 800, lineHeight: 1.2 }}>{month ? "Monthly" : "Weekly"}<br />budget</p>
+          </div>
+          <button className="nb xs" aria-label={`Lower budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: Math.max(0, budget - stepBy) })}><Minus size={18} /></button>
+          <output className="tnum" style={{ fontSize: 20, fontWeight: 800, minWidth: 52, textAlign: "center" }}>${budget.toFixed(0)}</output>
+          <button className="nb xs" aria-label={`Raise budget by $${stepBy}`} onClick={() => setPrefs({ [budgetKey]: budget + stepBy })}><Plus size={18} /></button>
+        </div>
+
+        <section aria-labelledby="ct" className="raised" style={{ borderRadius: 28, padding: 18, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+            <h2 id="ct" className="h2">{month ? "By week" : "By day"}</h2>
+            {compare && <span className="tag" style={{ background: compare.includes("less") ? "var(--good-soft)" : compare.includes("more") ? "var(--bad-soft)" : "var(--accent-soft)", color: compare.includes("less") ? "var(--good-ink)" : compare.includes("more") ? "var(--bad-ink)" : "var(--accent-ink)" }}>{compare}</span>}
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-around", height: 140 }}>
             {bars.map((b, i) => (
-              <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                <div className="sunk" title={`$${b.v.toFixed(2)}`} style={{ width: 22, height: 92, borderRadius: 11, position: "relative", overflow: "hidden" }}>
-                  <div style={{ position: "absolute", left: 3, right: 3, bottom: 3, height: b.v > 0 ? Math.max(8, Math.round((b.v / max) * 86)) : 0, borderRadius: 8, background: i === latestIdx ? "linear-gradient(180deg,#E23A2E,#9E1612)" : "linear-gradient(180deg,#D6D0C6,#CBC4B9)" }} />
-                </div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>{b.x}</span>
+              <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }} title={`$${b.v.toFixed(2)}`}>
+                {b.v > 0 && i === latestIdx && <span className="tnum" style={{ fontSize: 11, fontWeight: 800, color: "var(--accent-ink)" }}>${Math.round(b.v)}</span>}
+                <div style={{ width: 16, height: b.v > 0 ? Math.max(12, Math.round((b.v / max) * 100)) : 12, borderRadius: 8, background: b.v <= 0 ? "var(--lo)" : i === latestIdx ? "linear-gradient(180deg,#9180FF,#6A57F5)" : "linear-gradient(180deg,#DCD6FF,#B4A8FF)", boxShadow: b.v > 0 ? "0 8px 12px -6px rgba(106,87,245,.5),inset 0 2px 0 rgba(255,255,255,.45)" : "none" }} />
+                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>{b.x}</span>
               </div>
             ))}
           </div>
-        </Section>
+        </section>
 
         {recent.length > 0 && (
-          <Section id="rc" title="Recent fill-ups">
-            <ul>
+          <section aria-labelledby="rc" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 id="rc" className="h2">Recent fill-ups</h2>
+            <ul style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {recent.map((f) => (
-                <li key={f.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 2px", borderBottom: "1px solid var(--lo)" }}>
-                  <span style={{ display: "flex", flexDirection: "column" }}>
-                    <span style={{ fontWeight: 700 }}>{f.station_name ?? "Fill-up"}</span>
+                <li key={f.id} className="card">
+                  <span style={{ width: 46, display: "flex", justifyContent: "center" }}><Clay name="gaspump" size={34} /></span>
+                  <span style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+                    <span style={{ fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.station_name ?? "Fill-up"}</span>
                     <span style={{ fontSize: 13, color: "var(--ink-2)" }}>{new Date(f.filled_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · {f.gallons.toFixed(1)} gal · ${f.price_per_gal.toFixed(3)}</span>
                   </span>
-                  <span className="tnum" style={{ fontWeight: 800 }}>${f.total.toFixed(2)}</span>
+                  <span className="tnum" style={{ fontWeight: 800, fontSize: 17 }}>${f.total.toFixed(2)}</span>
                 </li>
               ))}
             </ul>
-          </Section>
+          </section>
         )}
       </main>
       <TabDock />

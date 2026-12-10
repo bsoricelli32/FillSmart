@@ -3,7 +3,7 @@ import { KeyboardEvent, PointerEvent, useEffect, useRef, useState } from "react"
 export type ChartPt = { t: number; v: number; band?: number };
 
 const W = 330, H = 196, X0 = 44, X1 = 322, Y0 = 12, Y1 = 164;
-const INK = "#2B2724", INK2 = "#5E5750", GRID = "#E3DDD3", RED = "#C21F1A";
+const INK = "#172036", INK2 = "#5A6478", GRID = "#E3E8F1", RED = "#3B5CF0";
 const DAY = 86400000;
 
 const fmtDate = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -71,7 +71,7 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
       <div aria-live="polite" style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, padding: "2px 10px 6px", minHeight: 44 }}>
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: INK2 }}>{p.future ? `${when.toUpperCase()} · FORECAST` : when.toUpperCase()}</span>
-          <span className="tnum" style={{ fontSize: 22, fontWeight: 800, color: p.future ? "#B01C17" : INK }}>{fmt$(p.v)}</span>
+          <span className="tnum" style={{ fontSize: 22, fontWeight: 800, color: p.future ? "#2843C4" : INK }}>{fmt$(p.v)}</span>
         </div>
         {p.future && p.band != null && (
           <span className="tnum" style={{ fontSize: 13, fontWeight: 600, color: INK2, textAlign: "right" }}>Likely {fmt$(p.v - p.band)} to {fmt$(p.v + p.band)}</span>
@@ -87,12 +87,12 @@ export function PriceChart({ hist, fc, label }: { hist: ChartPt[]; fc: ChartPt[]
             <text x={X0 - 8} y={y(v) + 4} fill={INK2} fontSize="11" textAnchor="end" className="tnum">{fmt$(v)}</text>
           </g>
         ))}
-        <polygon points={band} fill="rgba(194,31,26,.12)" />
-        <line x1={xToday} y1={Y0 - 4} x2={xToday} y2={Y1} stroke="#CBC4B9" />
+        <polygon points={band} fill="rgba(59,92,240,.12)" />
+        <line x1={xToday} y1={Y0 - 4} x2={xToday} y2={Y1} stroke="#C6CFDE" />
         <text x={xToday} y={H - 12} fill={INK} fontWeight="700" fontSize="12" textAnchor="middle">Today</text>
         {dateTicks.map((t) => (
           <g key={t}>
-            <path d={`M${x(t)} ${Y1} v4`} stroke="#CBC4B9" />
+            <path d={`M${x(t)} ${Y1} v4`} stroke="#C6CFDE" />
             <text x={labelX(t)} y={H - 12} fill={INK2} fontSize="11" textAnchor="middle">{fmtDate(t)}</text>
           </g>
         ))}

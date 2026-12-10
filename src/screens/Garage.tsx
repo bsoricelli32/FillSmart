@@ -44,7 +44,7 @@ export default function Garage() {
         <Bar title="Garage" right={<button className="nb" aria-label="Add vehicle" onClick={() => setEditing("new")}><Plus size={22} /></button>} />
         {v ? (
           <section aria-label={v.name} style={{ padding: "0 20px 8px", display: "flex", gap: 14, alignItems: "center" }}>
-            <div className="dome" style={{ width: 64, height: 64, borderRadius: 32, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#C21F1A" }}><CarProfile size={30} weight="fill" /></div>
+            <div className="dome" style={{ width: 64, height: 64, borderRadius: 32, flex: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}><CarProfile size={30} weight="fill" /></div>
             <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flexGrow: 1 }}>
               <h2 style={{ fontSize: 18, fontWeight: 800 }}>{v.name}</h2>
               <span style={{ fontSize: 14, color: "var(--ink-2)" }}>{[v.mpg_combined ? `${Math.round(v.mpg_combined)} MPG (EPA)` : null, v.tank_gal ? `${v.tank_gal} gal tank` : null, GRADES.find((g) => g.id === v.grade)?.name].filter(Boolean).join(" · ")}</span>
@@ -61,7 +61,7 @@ export default function Garage() {
           </div>
         )}
         {bigFill && v && (
-          <p role="note" style={{ margin: "6px 20px 0", display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "#7A4B00" }}>
+          <p role="note" style={{ margin: "6px 20px 0", display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "var(--warn-ink)" }}>
             <Warning size={18} weight="fill" style={{ flex: "none", marginTop: 1 }} />
             <span>You pumped {bigFill.toFixed(1)} gal in one fill, but the tank is set to {v.tank_gal} gal. Check the size in your owner's manual and tap the pencil to fix it.</span>
           </p>
@@ -82,7 +82,7 @@ export default function Garage() {
               <div className="sunk" style={{ borderRadius: 18, padding: "10px 14px" }}><dt style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>COST PER MILE</dt><dd className="tnum" style={{ fontSize: 24, fontWeight: 800 }}>{stats?.cpm ? `$${stats.cpm.toFixed(2)}` : "--"}</dd></div>
             </dl>
             {stats?.drop && (
-              <p role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "#7A4B00" }}>
+              <p role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "var(--warn-ink)" }}>
                 <Warning size={18} weight="fill" style={{ flex: "none", marginTop: 1 }} />
                 <span>Your last tank was {stats.drop.toFixed(1)} MPG below your average. Check tire pressure and the air filter.</span>
               </p>

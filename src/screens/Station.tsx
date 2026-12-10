@@ -82,7 +82,7 @@ export default function Station() {
               <button className="nb" aria-label="Fewer gallons" onClick={() => setGal(Math.max(1, gal - 1))}><Minus size={22} /></button>
               <div role="status" style={{ textAlign: "center", display: "flex", flexDirection: "column" }}>
                 <span className="tnum" style={{ fontSize: 14, fontWeight: 800 }}>{gal} gallons</span>
-                <span style={{ fontSize: 17, fontWeight: 800, color: net >= 0.005 ? "#1F7A4A" : "#A8170F" }}>
+                <span style={{ fontSize: 17, fontWeight: 800, color: net >= 0.005 ? "var(--good-ink)" : "var(--bad-ink)" }}>
                   {net >= 0.005 ? `Best deal, $${net.toFixed(2)} less` : `${best.st.name.split(" ").slice(0, 2).join(" ")} saves $${Math.abs(net).toFixed(2)}`}
                 </span>
                 <span className="tnum" style={{ fontSize: 13, color: "var(--ink-2)" }}>Here ${thisTotal.toFixed(2)} · {best.st.name.length > 18 ? best.st.name.slice(0, 17) + "…" : best.st.name} ${best.total.toFixed(2)}</span>

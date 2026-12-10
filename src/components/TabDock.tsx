@@ -1,27 +1,36 @@
 import { NavLink } from "react-router-dom";
-import { CarProfile, ChartLineUp, GasPump, Scan, Wallet } from "@phosphor-icons/react";
+import { Clay, type ClayName } from "./Clay";
+import { CarProfile, ChartLineUp, GasPump, Wallet } from "@phosphor-icons/react";
 
-const TABS = [
-  { to: "/", label: "Prices", Icon: GasPump, end: true },
-  { to: "/outlook", label: "Outlook", Icon: ChartLineUp },
-  { to: "/scan", label: "Scan", Icon: Scan },
-  { to: "/spend", label: "Spend", Icon: Wallet },
-  { to: "/garage", label: "Garage", Icon: CarProfile },
+const LEFT: { to: string; label: string; Icon: typeof GasPump; clay: ClayName; end?: boolean }[] = [
+  { to: "/", label: "Prices", Icon: GasPump, clay: "gaspump", end: true },
+  { to: "/outlook", label: "Outlook", Icon: ChartLineUp, clay: "chart" },
+];
+const RIGHT: typeof LEFT = [
+  { to: "/spend", label: "Spend", Icon: Wallet, clay: "wallet" },
+  { to: "/garage", label: "Garage", Icon: CarProfile, clay: "car" },
 ];
 
+function Tab({ to, label, Icon, clay, end }: { to: string; label: string; Icon: typeof GasPump; clay: ClayName; end?: boolean }) {
+  return (
+    <NavLink to={to} end={end} className={({ isActive }) => "tab" + (isActive ? " on" : "")}>
+      {({ isActive }) => (
+        <>
+          {isActive ? <Clay name={clay} size={26} /> : <Icon size={24} aria-hidden />}
+          <span>{label}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+/** Bottom bar. Scan sits in the middle, raised, because logging a fill-up is the main action. */
 export function TabDock() {
   return (
     <nav className="tabdock glass" aria-label="Main">
-      {TABS.map(({ to, label, Icon, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => "tab" + (isActive ? " on" : "")}>
-          {({ isActive }) => (
-            <>
-              <Icon size={22} weight={isActive ? "fill" : "regular"} aria-hidden />
-              <span>{label}</span>
-            </>
-          )}
-        </NavLink>
-      ))}
+      {LEFT.map((t) => <Tab key={t.to} {...t} />)}
+      <NavLink to="/scan" className="fab" aria-label="Scan a fill-up"><Clay name="camera" size={34} tone="white" /></NavLink>
+      {RIGHT.map((t) => <Tab key={t.to} {...t} />)}
     </nav>
   );
 }

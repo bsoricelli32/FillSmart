@@ -194,7 +194,7 @@ export default function Outlook() {
         {model?.enough ? (
           <section aria-labelledby="vd" style={{ padding: "16px 20px 0", display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-              <span className="nb accent" aria-hidden style={{ flex: "none" }}><Icon size={22} /></span>
+              <span className="nb" aria-hidden style={{ flex: "none", color: "#fff", background: rising ? "linear-gradient(160deg,#FF7C8C,var(--bad))" : falling ? "linear-gradient(160deg,#2BC285,var(--good))" : "linear-gradient(160deg,var(--accent-2),var(--accent))", boxShadow: "0 10px 20px -8px rgba(23,32,54,.4),inset 0 1.5px 0 rgba(255,255,255,.35)" }}><Icon size={22} /></span>
               <div>
                 <h2 id="vd" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}>{rising ? "Prices likely rising" : falling ? "Prices likely falling" : "Prices holding steady"}</h2>
                 <p className="hint">{rising ? "Fill up soon if you can." : falling ? "If you can wait a few days, you may pay less." : "No reason to rush or wait."}</p>
@@ -202,7 +202,7 @@ export default function Outlook() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
               <div className="rsunk" style={{ borderRadius: 16, padding: "10px 14px", display: "flex", flexDirection: "column" }}><span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>{model.local ? "LATEST AVERAGE" : "DENVER AVERAGE"}</span><PumpPrice price={model.today} size={22} /></div>
-              <div className="rsunk" style={{ borderRadius: 16, padding: "10px 14px", display: "flex", flexDirection: "column", color: "#B01C17" }}><span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>{daily ? "IN 3 DAYS" : "IN 2 WEEKS"}</span><PumpPrice price={model.later} size={22} /></div>
+              <div className="rsunk" style={{ borderRadius: 16, padding: "10px 14px", display: "flex", flexDirection: "column", color: model.later < model.today ? "var(--good-ink)" : model.later > model.today ? "var(--bad-ink)" : "var(--ink)" }}><span style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-2)" }}>{daily ? "IN 3 DAYS" : "IN 2 WEEKS"}</span><PumpPrice price={model.later} size={22} /></div>
             </div>
           </section>
         ) : null}
@@ -219,8 +219,8 @@ export default function Outlook() {
         {model?.enough && (
           <>
             <Section id="ch" title="Price trend" hint={model.market
-              ? `Dark line is ${model.local ? "the price near you" : `the ${SERIES[grade]?.place ?? "Denver"} average`}. Red dashes are the forecast, with the likely range shaded. Drag across it to read any point.`
-              : "Dark line is the middle price drivers saw. Red dashes are a simple trend estimate, with the likely range shaded. Drag across it to read any point."}>
+              ? `Dark line is ${model.local ? "the price near you" : `the ${SERIES[grade]?.place ?? "Denver"} average`}. Blue dashes are the forecast, with the likely range shaded. Drag across it to read any point.`
+              : "Dark line is the middle price drivers saw. Blue dashes are a simple trend estimate, with the likely range shaded. Drag across it to read any point."}>
               <div className="raised-sm" style={{ borderRadius: 22, padding: "12px 10px 6px" }}>
                 <PriceChart hist={model.hist} fc={model.fc} label={`${gradeName(grade)} price history with a dashed forecast`} />
               </div>
@@ -256,7 +256,7 @@ export default function Outlook() {
                     const cents = Math.round(o * 100);
                     return (
                       <div key={i} role="listitem" className={best ? "" : "raised-sm"} aria-label={`${DAY_NAMES[i]}: ${cents === 0 ? "typical" : `${Math.abs(cents)} cents ${cents < 0 ? "below" : "above"} typical`}${best ? ", cheapest" : ""}`}
-                        style={{ borderRadius: 14, padding: "8px 2px", textAlign: "center", display: "flex", flexDirection: "column", gap: 2, ...(best ? { background: "linear-gradient(145deg,#E23A2E,#C21F1A)", color: "#fff", boxShadow: "0 6px 14px rgba(194,31,26,.3)" } : {}) }}>
+                        style={{ borderRadius: 14, padding: "8px 2px", textAlign: "center", display: "flex", flexDirection: "column", gap: 2, ...(best ? { background: "linear-gradient(160deg,#2BC285,#14A06A)", color: "#fff", boxShadow: "0 8px 16px -6px rgba(20,160,106,.55)" } : {}) }}>
                         <span style={{ fontSize: 12, fontWeight: 700, color: best ? "#fff" : "var(--ink-2)" }}>{DAY_NAMES[i].slice(0, 3)}</span>
                         <span className="tnum" style={{ fontSize: 14, fontWeight: 800 }}>{cents > 0 ? "+" : cents < 0 ? "\u2212" : ""}{Math.abs(cents)}¢</span>
                       </div>

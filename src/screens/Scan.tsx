@@ -107,7 +107,7 @@ export default function Scan() {
             <p className="hint">Take a photo that shows the sale total, gallons and price. FillSmart reads it for you.</p>
           </div>
           <button className="rsunk" onClick={() => camRef.current?.click()} aria-label="Take a photo of the pump" style={{ border: 0, borderRadius: 28, padding: 10, cursor: "pointer" }}>
-            <div style={{ height: 200, borderRadius: 20, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: preview ? `center/cover no-repeat url(${preview})` : "linear-gradient(145deg,#E4E1DA,#C8C3BA)" }}>
+            <div style={{ height: 200, borderRadius: 20, overflow: "hidden", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", background: preview ? `center/cover no-repeat url(${preview})` : "linear-gradient(160deg,#EEF2F8,#DCE3EF)" }}>
               {!preview && <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, color: "var(--ink-2)", fontWeight: 700 }}><Camera size={34} />Tap to open camera</span>}
               {reading && <span style={{ position: "absolute", bottom: 12, background: "rgba(255,255,255,.92)", borderRadius: 10, padding: "4px 10px", fontSize: 13, fontWeight: 700, display: "flex", gap: 8, alignItems: "center" }}><span className="spin" />Reading the pump</span>}
             </div>

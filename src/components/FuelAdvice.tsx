@@ -84,7 +84,7 @@ export function FuelAdvice({ v }: { v: Vehicle }) {
                 : null}
             </p>
           ) : advice.question ? null : (
-            <p role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "#7A4B00" }}>
+            <p role="note" style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, color: "var(--warn-ink)" }}>
               <Warning size={18} weight="fill" style={{ flex: "none", marginTop: 1 }} />
               <span>You usually buy {gradeLabel(usual)}, which is below what your car needs.</span>
             </p>
